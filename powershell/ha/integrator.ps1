@@ -45,7 +45,7 @@ Start-Process powershell -Credential $cred -ArgumentList "-command($cmd)"
     
 #Create sucess file flag for integrator server
 New-Item C:\temp\integrator_success.txt
-gsutil -m cp c:\temp\integrator_success.txt gs://$storage/integrator_succ.txt
+gcloud storage cp c:\temp\integrator_success.txt gs://$storage/integrator_succ.txt
     
 Disable-ScheduledTask -TaskName "integrator-install"
 "@

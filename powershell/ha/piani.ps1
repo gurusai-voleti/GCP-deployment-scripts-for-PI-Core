@@ -53,7 +53,7 @@ if ($flag -eq "True"){
 
     New-Item -Path 'D:\temp\' -ItemType Directory
     Set-Location -Path D:\temp\
-    gsutil -m cp -r gs://$storage/piserver/* D:\temp\
+    gcloud storage cp --recursive gs://$storage/piserver/* D:\temp\
     $location = Get-Location
     
     netsh advfirewall firewall add rule name="Open port for analysis service inbound" dir=in action=allow protocol=TCP localport=5457
@@ -227,7 +227,7 @@ start-sleep -s 300
 Write-Host "Out of sleep. Creating af_success.txt file"
 #Create sucess file flag for AF server
 New-Item D:\temp\an_success.txt
-gsutil cp D:\temp\an_success.txt gs://$storage/an_success.txt
+gcloud storage cp D:\temp\an_success.txt gs://$storage/an_success.txt
 
 
 #try{
@@ -271,7 +271,7 @@ if($zone -eq $zone1){
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone
 
 # Check if Integrator license/executable exists
-$flag = gsutil stat gs://$storage/integrator/OSIsoft*
+$flag = gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/integrator/OSIsoft*
 
 if ($flag){
 
@@ -281,7 +281,7 @@ $domain_admin = "$domain\setupadmin"
                 
 Set-Location D:\temp
 
-gsutil -m cp -r gs://$storage/integrator/* D:\temp\
+gcloud storage cp --recursive gs://$storage/integrator/* D:\temp\
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Install-PackageProvider -Name NuGet -Force
@@ -310,7 +310,7 @@ foreach ($piservice in $piservices){
 
 #Create sucess file flag for integrator server
 New-Item D:\temp\integrator_success.txt
-gsutil cp D:\temp\integrator_success.txt gs://$storage/integrator_success.txt
+gcloud storage cp D:\temp\integrator_success.txt gs://$storage/integrator_success.txt
 
 }
 
@@ -346,7 +346,7 @@ $username = "$domain\setupadmin"
 $cred = New-Object System.Management.Automation.PSCredential($username,$password)
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone
 
-while(!($flag =gsutil stat gs://$storage/collective_success.txt))
+while(!($flag =gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/collective_success.txt))
     {
         Start-Sleep -s 10
     }
@@ -370,7 +370,7 @@ get-service "PIAnalysisManager" | Where {$_.Status -ne 'Running'} | start-servic
 get-service "PINotificationsService" | Where {$_.Status -ne 'Running'} | start-service
 get-service "PIINTEGRATOR" | Where {$_.Status -ne 'Running'} | start-service
 
-while(!($flag =gsutil stat gs://$storage/intdb_success.txt))
+while(!($flag =gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/intdb_success.txt))
     {
         Start-Sleep -s 5
     }
@@ -452,7 +452,7 @@ Start-sleep -s 180
 Write-Host "Out of sleep. Creating Collective_Success.txt file"
 #Create sucess file flag for AF server
 New-Item D:\temp\buff_success.txt
-gsutil cp D:\temp\buff_success.txt gs://$storage/buff_success.txt
+gcloud storage cp D:\temp\buff_success.txt gs://$storage/buff_success.txt
 
 $Trigger= New-ScheduledTaskTrigger -AtStartup
 $Action= New-ScheduledTaskAction -Execute "PowerShell" -Argument  "D:\temp\collective_trigger.ps1"
@@ -545,7 +545,7 @@ Start-Sleep -S 300
 
 
 New-Item -Path C:\db_success.txt -ItemType file
-gsutil -m cp c:\db_success.txt gs://$storage/
+gcloud storage cp c:\db_success.txt gs://$storage/
 
 '@
 $db | Out-File D:\temp\db.ps1
@@ -886,7 +886,7 @@ foreach ($x in $target1)
     }
 
 New-Item -Path C:\complete.txt -ItemType file
-gsutil -m cp c:\complete.txt gs://$storage/
+gcloud storage cp c:\complete.txt gs://$storage/
 
 Disable-ScheduledTask -TaskName "ss-ins"
 

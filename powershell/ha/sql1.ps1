@@ -1,4 +1,3 @@
-
 # Getting the projet details and finding zone.
 $project = gcloud config list --format=value'(core.project)'
 $zone1 = gcloud projects describe $project --format='value[](labels.zone1)'
@@ -83,7 +82,7 @@ if ($flag -eq "True"){
     Set-Location C:\temp\piserver
     write-host "inside directory "+$PWD
 
-    gsutil -m cp -r gs://$storage/piserver/* .
+    gcloud storage cp --recursive gs://$storage/piserver/* .
     
     # Starting PI Server installation
     write-host "starting with installation"
@@ -372,7 +371,7 @@ $username = "$domain\setupadmin"
 $cred = New-Object System.Management.Automation.PSCredential($username,$password)
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone
 
-while(!($flag =gsutil stat gs://$storage/collective_success.txt))
+while(!($flag =gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/collective_success.txt))
     {
         Start-Sleep -s 10
     }
@@ -674,7 +673,7 @@ Set-ClusterQuorum -NodeAndFileShareMajority \\PISQLWITNESS1\witness-share
 Write-Host "Out of sleep. Creating intdb_success.txt file"
 #Create sucess file flag for AF server
 New-Item c:\temp\intdb_success.txt
-gsutil cp c:\temp\intdb_success.txt gs://$storage/intdb_success.txt
+gcloud storage cp c:\temp\intdb_success.txt gs://$storage/intdb_success.txt
 
 
 #to be changed

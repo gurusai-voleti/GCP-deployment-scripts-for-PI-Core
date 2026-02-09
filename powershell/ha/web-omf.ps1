@@ -1,4 +1,3 @@
-
 # Getting the projet details and finding zone.
 $project = gcloud config list --format=value'(core.project)'
 $zone1 = gcloud projects describe $project --format='value[](labels.zone1)'
@@ -69,12 +68,12 @@ if ($flag -eq "True"){
     
     Write-Host "Creating temp directory for installation files"
     New-Item -ItemType directory -Path C:\temp
-    gsutil -m cp -r gs://$storage/piweb/* C:\temp
+    gcloud storage cp --recursive gs://$storage/piweb/* C:\temp
     Start-Sleep -s 15
 
     Set-Location -Path C:\temp\
     
-    gsutil -m cp -r gs://$storage/piserver/* C:\temp\
+    gcloud storage cp --recursive gs://$storage/piserver/* C:\temp\
     
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     Install-PackageProvider -Name NuGet -Force
@@ -249,7 +248,7 @@ $storage = gcloud compute instances describe $env:computername.ToLower() --forma
 
 #Create sucess file flag for omf server
 New-Item C:\temp\omf_success.txt
-gsutil -m cp c:\temp\omf_success.txt gs://$storage/omf_success.txt
+gcloud storage cp c:\temp\omf_success.txt gs://$storage/omf_success.txt
 
 $project = gcloud config list --format=value'(core.project)'
 $zone1 = gcloud projects describe $project --format='value[](labels.zone1)'
@@ -273,7 +272,7 @@ $cred = New-Object System.Management.Automation.PSCredential($username,$password
 $location = Get-Location
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone
 
-while(!($flag =gsutil stat gs://$storage/intdb_success.txt))
+while(!($flag =gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/intdb_success.txt))
     {
         Start-Sleep -s 5   
     }

@@ -1,4 +1,3 @@
-
 # Getting the projet details and finding zone.
 $project = gcloud config list --format=value'(core.project)'
 $zone1 = gcloud projects describe $project --format='value[](labels.zone1)'
@@ -187,7 +186,7 @@ foreach($db in $databases){
 }
 
 New-Item -ItemType File C:\success_SQL2.txt
-gsutil -m cp c:\success_SQL2.txt gs://$storage/success_sql2.txt
+gcloud storage cp c:\success_SQL2.txt gs://$storage/success_sql2.txt
 #Setting flag for SQL1
 try{
     gcloud compute instances add-metadata pibastion1 --zone=$zone1 --metadata=sql2Ready="True"

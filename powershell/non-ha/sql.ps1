@@ -64,7 +64,7 @@ if ($flag -eq "True"){
     write-host "inside directory "+$PWD
 
     # Download executbales for installation 
-    gsutil -m cp -r gs://$storage/piserver/* .
+    gcloud storage cp --recursive gs://$storage/piserver/* .
 
 
     
@@ -143,7 +143,7 @@ if ($flag -eq "True"){
     }
 
     New-Item -Path C:\sql_success.txt -ItemType file
-    gsutil -m cp c:\sql_success.txt gs://$storage/
+    gcloud storage cp c:\sql_success.txt gs://$storage/
 
     Restart-Computer
 }

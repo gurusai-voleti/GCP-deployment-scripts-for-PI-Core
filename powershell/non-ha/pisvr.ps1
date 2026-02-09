@@ -58,7 +58,7 @@ if ($flag -eq "True"){
     # Create staging location for executables 
     New-Item -Path 'D:\temp\' -ItemType Directory
     Set-Location D:\temp\
-    gsutil -m cp -r gs://$storage/piserver/* D:\temp\
+    gcloud storage cp --recursive gs://$storage/piserver/* D:\temp\
 
     
     
@@ -196,7 +196,7 @@ Write-Output "Restared "+$pibuff_svc+" with account "+$pibuff_gMSA
 Write-Host "Out of sleep. Creating af_success.txt file"
 #Create sucess file flag for AF server and upload to storage bucket
 New-Item D:\temp\piserver_success.txt -ItemType file
-gsutil -m cp D:\temp\piserver_success.txt gs://$storage/
+gcloud storage cp D:\temp\piserver_success.txt gs://$storage/
 
 # Disable piserver-install as installation is done 
 Disable-ScheduledTask -TaskName "piserver-install"

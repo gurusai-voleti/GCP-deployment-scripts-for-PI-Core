@@ -1,4 +1,3 @@
-
 # Getting the projet details and finding zone.
 $project = gcloud config list --format=value'(core.project)'
 $zone1 = gcloud projects describe $project --format='value[](labels.zone1)'
@@ -78,9 +77,9 @@ if ($flag -eq "True"){
 
     New-Item -Path 'C:\temp\' -ItemType Directory
     Set-Location -Path C:\temp\
-    gsutil -m cp -r gs://$storage/pivision/* C:\temp\
+    gcloud storage cp --recursive gs://$storage/pivision/* C:\temp\
     ## 
-    gsutil -m cp -r gs://$storage/piserver/* C:\temp\
+    gcloud storage cp --recursive gs://$storage/piserver/* C:\temp\
    
 
     # Install 7zip to extract installer
@@ -94,7 +93,7 @@ if ($flag -eq "True"){
 
     Write-Host "Creating temp directory for web api installation files"
     New-Item -ItemType directory -Path C:\temp
-    gsutil -m cp -r gs://$storage/piweb/* C:\temp
+    gcloud storage cp --recursive gs://$storage/piweb/* C:\temp
     Start-Sleep -s 15
 
     Set-Location -Path C:\temp\
@@ -368,7 +367,7 @@ Invoke-Command -FilePath c:\temp\chrome.ps1 -ComputerName 'pibastion1'
 
 #Create sucess file flag for integrator server
 New-Item -ItemType File -path C:\temp\pivision_success.txt
-gsutil -m cp c:\temp\pivision_success.txt gs://$storage/pivision_success.txt
+gcloud storage cp c:\temp\pivision_success.txt gs://$storage/pivision_success.txt
 
 
 $AdminKey = "HKLM:\SOFTWARE\Microsoft\Active Setup\Installed Components\{A509B1A7-37EF-4b3f-8CFC-4F3A74704073}"
@@ -404,7 +403,7 @@ $cred = New-Object System.Management.Automation.PSCredential($username,$password
 $location = Get-Location
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone
 
-while(!($flag =gsutil stat gs://$storage/intdb_success.txt))
+while(!($flag =gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/intdb_success.txt))
     {
         Start-Sleep -s 5   
     }

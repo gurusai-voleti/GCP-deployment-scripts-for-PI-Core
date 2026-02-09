@@ -67,7 +67,7 @@ if ($flag -eq "True"){
     # Create staging location for executables 
     New-Item -Path 'C:\temp\' -ItemType Directory
     Set-Location -Path C:\temp\
-    gsutil -m cp -r gs://$storage/pivision/* C:\temp\
+    gcloud storage cp --recursive gs://$storage/pivision/* C:\temp\
     
     # Install 7zip to extract installer
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -229,7 +229,7 @@ start-process powershell -Credential $cred -ArgumentList "-command (Invoke-Comma
 
 #Create sucess file flag for vision server
 New-Item C:\temp\vision_success.txt -ItemType file
-gsutil -m cp C:\temp\vision_success.txt gs://$storage/
+gcloud storage cp C:\temp\vision_success.txt gs://$storage/
 
 # Disable vision-install task
 Disable-ScheduledTask -TaskName "vision-install"
@@ -243,7 +243,7 @@ $zone1 = gcloud projects describe $project --format='value[](labels.zone1)'
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone1
 
 # Check if Integrator license/executable exists
-$flag = gsutil stat gs://$storage/integrator/OSIsoft*
+$flag = gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/integrator/OSIsoft*
 if ($flag){
 
 $sqlserver = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.sql-server)' --zone $zone1
@@ -252,7 +252,7 @@ $domain_admin = "$domain\setupadmin"
                 
 Set-Location C:\temp
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone1
-gsutil -m cp -r gs://$storage/integrator/* C:\temp\
+gcloud storage cp --recursive gs://$storage/integrator/* C:\temp\
 
 # Extract integrator installer 
 Expand-7Zip -ArchiveFileName .\OSIsoft.PIIntegratorBA_2020_ADV_1000_2.3.0.425_.exe -TargetPath 'C:\temp\pi-integrator\'
@@ -273,7 +273,7 @@ Start-Process powershell -Credential $cred -ArgumentList "-command($cmd)"
     
 #Create sucess file flag for integrator server
 New-Item C:\temp\integrator_success.txt
-gsutil cp C:\temp\integrator_success.txt gs://$storage/
+gcloud storage cp C:\temp\integrator_success.txt gs://$storage/
 
 Start-sleep -s 180
 
@@ -284,7 +284,7 @@ get-service -displayname "PI Integrator for Business Analytics" | Where {$_.Stat
 
 # Download Web-omf installer to staging location 
 New-Item -ItemType directory -Path C:\temp
-gsutil -m cp -r gs://$storage/piweb/* C:\temp
+gcloud storage cp --recursive gs://$storage/piweb/* C:\temp
 Start-Sleep -s 15
 Set-Location -Path C:\temp\
 
@@ -362,7 +362,7 @@ foreach($svc in $svcs){
 
 #Create success file flag for omf server
 New-Item C:\temp\omf_success.txt
-gsutil cp C:\temp\omf_success.txt gs://$storage/
+gcloud storage cp C:\temp\omf_success.txt gs://$storage/
 
 #Windows firewall rule for PI Integrator
 netsh advfirewall firewall add rule name="PI Integrator 444" dir=in action=allow protocol=TCP localport=444
@@ -449,7 +449,7 @@ foreach ($db in $databases){
         $sqlServer.AddToRole("securityadmin")
     }
 New-Item -Path C:\db_success.txt -ItemType file
-gsutil -m cp c:\db_success.txt gs://$storage/
+gcloud storage cp c:\db_success.txt gs://$storage/
 
 '@
 $db | Out-File c:\temp\db.ps1

@@ -59,7 +59,7 @@ if ($flag -eq "True"){
     
     Write-Host "Creating temp directory for installation files"
     New-Item -ItemType directory -Path C:\temp
-    gsutil -m cp -r gs://$storage/piweb/* C:\temp
+    gcloud storage cp --recursive gs://$storage/piweb/* C:\temp
     Start-Sleep -s 15
 
     Set-Location -Path C:\temp\
@@ -211,4 +211,3 @@ $installOMF | Out-File C:\temp\installOMF.ps1
 
     Restart-Computer
 }
-
