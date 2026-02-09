@@ -61,7 +61,7 @@ if ($flag -eq "True"){
     # Create staging location for executables 
     New-Item -Path 'D:\temp\' -ItemType Directory
     Set-Location D:\temp\
-    gsutil -m cp -r gs://$storage/piserver/* D:\temp\
+    gcloud storage cp --recursive gs://$storage/piserver/* D:\temp\
     $location = Get-Location
     
     #Open firewall ports needed for communication between PI Components
@@ -242,7 +242,7 @@ $storage = gcloud compute instances describe $env:computername.ToLower() --forma
 Write-Host "Out of sleep. Creating af_success.txt file"
 #Create sucess file flag for AF server
 New-Item D:\temp\af_success.txt
-gsutil cp D:\temp\af_success.txt gs://$storage/af_success.txt
+gcloud storage cp D:\temp\af_success.txt gs://$storage/af_success.txt
 
 # Disable piserver-install as installation is done 
 Disable-ScheduledTask -TaskName "piserver-install"
@@ -482,7 +482,7 @@ $cred = New-Object System.Management.Automation.PSCredential($username,$password
 $storage = gcloud compute instances describe $env:computername.ToLower() --format='value[](metadata.items.storage)' --zone $zone
 if($zone -eq $zone1){
  
-    while(!($flag =gsutil stat gs://$storage/db_success.txt))
+    while(!($flag =gcloud storage objects list --stat --fetch-encrypted-object-hashes gs://$storage/db_success.txt))
     {
         Start-Sleep -s 5
     }
@@ -795,7 +795,7 @@ if($zone -eq $zone1){
     Write-Host "Out of sleep. Creating Collective_Success.txt file"
     #Create success file flag for AF server
     New-Item D:\temp\collective_success.txt
-    gsutil cp D:\temp\collective_success.txt gs://$storage/collective_success.txt
+    gcloud storage cp D:\temp\collective_success.txt gs://$storage/collective_success.txt
 }
   
 
